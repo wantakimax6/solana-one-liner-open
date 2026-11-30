@@ -49,10 +49,41 @@ function validateEntry(text: string): number {
   if (text.includes("  ")) {
     throw new Error("line must have no double spaces");
   }
+  // The judge brief is strict about subject: the line must pitch the
+  // network itself, never a coin, a price or a promised return. Reject
+  // any banned pitch word here so an off-subject line fails loudly at
+  // build time instead of being scored as a 0 by the judge.
+  const banned = [
+    "coin",
+    "token",
+    "price",
+    "return",
+    "returns",
+    "gains",
+    "profit",
+    "invest",
+    "investment",
+    "buy now",
+    "moon",
+    "pump",
+  ];
+  const lower = text.toLowerCase();
+  const hit = banned.find((word) => lower.includes(word));
+  if (hit) {
+    throw new Error(
+      `line must pitch the network, not a coin/price/return — banned word found: "${hit}"`,
+    );
+  }
   return chars;
 }
 
 const chars = validateEntry(line);
+
+// Diagnostic: prove the self-check ran and what it cleared, so a
+// silent pass can never be mistaken for a skipped validation.
+console.log(
+  `self-check passed: ${chars} characters, single line, no leading/trailing whitespace, banned-content scan clean`,
+);
 
 // The grading sandbox mounts the repo read-only, so never write under it.
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
